@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}Услуги организации{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="color: white;">Услуги «{{ organization.name }}»</h1>
+        <div>
+            <a href="{% url 'service_create' %}" class="btn btn-success">+ Добавить услугу</a>
+            <a href="{% url 'dashboard' %}" class="btn">← Дащборд</a>
+        </div>
+    </div>
+
+    <!-- Поиск -->
+    <div class="card" style="margin-bottom: 30px; padding: 20px;">
+        <form method="get">
+            <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию или описанию..." class="form-control" style="display:inline-block; width: 400px;">
+            <button type="submit" class="btn" style="margin-left:10px;">Найти</button>
+        </form>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if services %}
+    <div class="card">
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background:#667eea; color:white;">
+                    <th style="padding:14px; text-align:left;">Название</th>
+                    <th style="padding:14px; text-align:left;">Цена</th>
+                    <th style="padding:14px; text-align:left;">Длительность</th>
+                    <th style="padding:14px; text-align:center;">Активна</th>
+                    <th style="padding:14px; text-align:center;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in services %}
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                    <td style="padding:14px;">{{ s.name }}</td>
+                    <td style="padding:14px;">{{ s.price }} ₽</td>
+                    <td style="padding:14px;">{{ s.duration_minutes }} мин</td>
+                    <td style="padding:14px; text-align:center;">
+                        {% if s.is_active %}
+                            <span style="color:#48bb78;">да</span>
+                        {% else %}
+                            <span style="color:#f56565;">нет</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding:14px; text-align:center; white-space:nowrap;">
+                        <a href="{% url 'service_update' s.id %}" class="btn" style="padding:6px 12px;">Редактировать</a>
+
+                        <form method="post" action="{% url 'service_delete' s.id %}" style="display:inline;" 
+                              onsubmit="return confirm('Удалить услугу «{{ s.name }}»?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding:6px 12px;">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center; padding:50px;">
+        <h3>Услуг пока нет</h3>
+        <p>Добавьте первую услугу, чтобы мастера могли её предлагать клиентам.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

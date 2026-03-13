@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ owner.username|default:"Новый владелец" }}{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin: 60px auto;">
+    <div class="card" style="padding: 40px;">
+        <h2 style="text-align: center; margin-bottom: 32px;">
+            {{ owner.username|default:"Добавить владельца организации" }}
+        </h2>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Логин *</label>
+                <input type="text" name="username" value="{{ owner.username|default:'' }}" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" value="{{ owner.email|default:'' }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Телефон</label>
+                <input type="tel" name="phone" value="{{ owner.phone|default:'' }}" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>Пароль * (оставьте пустым, если не меняете)</label>
+                <input type="password" name="password" class="form-control">
+            </div>
+
+            <div class="form-group" style="display: flex; align-items: center; gap: 12px;">
+                <input type="checkbox" name="is_active" id="is_active" {% if owner.is_active or not owner %}checked{% endif %}>
+                <label for="is_active">Активен</label>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 16px; margin-top: 40px;">
+                <a href="{% url 'admin_owners' %}" class="btn" style="background: #e2e8f0; color: #4a5568;">
+                    Отмена
+                </a>
+                <button type="submit" class="btn" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                    Сохранить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

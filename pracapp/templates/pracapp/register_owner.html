@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация организации{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:480px; margin:60px auto;">
+    <div class="card">
+        <h2 style="text-align:center;">Создать аккаунт владельца</h2>
+        <p style="text-align:center; color:#718096; margin-bottom:30px;">
+            Зарегистрируйте свою организацию
+        </p>
+
+        {% if errors %}
+        <div class="alert alert-error">
+            {% for err in errors %}
+            <div>⚠️ {{ err }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Логин *</label>
+                <input type="text" name="username" class="form-control" 
+                       value="{{ form_data.username|default:'' }}" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label>Пароль *</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label>Название организации *</label>
+                <input type="text" name="org_name" class="form-control" 
+                       value="{{ form_data.org_name|default:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" 
+                       value="{{ form_data.email|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Телефон</label>
+                <input type="tel" name="phone" class="form-control" 
+                       value="{{ form_data.phone|default:'' }}">
+            </div>
+
+            <button type="submit" class="btn" style="width:100%; margin-top:20px;">
+                Зарегистрировать
+            </button>
+        </form>
+
+        <p style="text-align:center; margin-top:25px;">
+            Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

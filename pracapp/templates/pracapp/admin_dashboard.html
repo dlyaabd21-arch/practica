@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Админ-панель{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 40px;">
+    <h1 style="color: white;">Админ-панель платформы</h1>
+    <p style="color: rgba(255,255,255,0.9);">Управление всей системой</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.organizations }}</div>
+        <div class="stat-label">Организаций</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.owners }}</div>
+        <div class="stat-label">Владельцев</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.masters }}</div>
+        <div class="stat-label">Мастеров</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.services }}</div>
+        <div class="stat-label">Услуг</div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 30px;">
+    <h2>Быстрые действия администратора</h2>
+    <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px;">
+        <a href="{% url 'admin_organizations' %}" class="btn">Организации</a>
+        <a href="{% url 'admin_owners' %}" class="btn">Владельцы</a>
+        <a href="{% url 'admin_masters' %}" class="btn">Мастера</a>
+        <a href="{% url 'admin_services' %}" class="btn">Услуги</a>
+    </div>
+</div>
+{% endblock %}

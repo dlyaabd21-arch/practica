@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Панель управления{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 40px;">
+    <h1 style="color: white; margin-bottom: 8px;">Добро пожаловать, {{ current_user.username }}! 👋</h1>
+    <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem;">
+        {{ current_user.get_role_display }} ·
+        {% if organization %}
+            {{ organization.name }}
+        {% else %}
+            Платформа
+        {% endif %}
+    </p>
+</div>
+
+<!-- Статистика -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.organizations|default:0 }}</div>
+        <div class="stat-label">Организаций</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.masters|default:0 }}</div>
+        <div class="stat-label">Мастеров</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.total_users|default:0 }}</div>
+        <div class="stat-label">Пользователей в системе</div>
+    </div>
+</div>
+
+<!-- Организация и приглашение (только OWNER) -->
+{% if current_user.role == 'OWNER' %}
+<div class="card" style="margin-top: 30px;">
+    <h2>🏢 Моя организация</h2>
+
+    {% if has_organization and organization %}
+    <div style="padding: 20px; background: #f8fafc; border-radius: 8px; margin: 20px 0;">
+        <div style="font-size: 1.4rem; font-weight: 600; margin-bottom: 8px;">
+            {{ organization.name }}
+        </div>
+        <div style="color: #718096; margin-bottom: 20px; font-size: 0.95rem;">
+            ID: {{ organization.id }} · Создано: {{ organization.created_at|date:"d.m.Y" }}
+        </div>
+
+        <div>
+            <div style="font-weight: 500; margin-bottom: 8px; color: #4a5568;">
+                Пригласительная ссылка для мастеров
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <input type="text" readonly value="{{ invite_link }}" id="inviteLinkInput"
+                       style="flex: 1; min-width: 320px; padding: 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-family: monospace; background: white;">
+                <button class="btn" onclick="copyInviteLink()" style="padding: 12px 20px;">
+                    Скопировать
+                </button>
+            </div>
+            <div style="margin-top: 8px; font-size: 0.875rem; color: #718096;">
+                Действует 30 дней · После использования токен остаётся активным
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div style="padding: 24px; background: #fefcbf; border-left: 4px solid #d69e2e; border-radius: 6px;">
+        <strong>Организация ещё не создана</strong><br>
+        <span style="color: #744210;">Пройдите регистрацию организации, чтобы пригласить мастеров.</span>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Быстрые действия — разные для ролей -->
+<div class="card">
+    <h2>🚀 Быстрые действия</h2>
+    {% if current_user.role == 'ADMIN' %}
+        <a href="{% url 'admin_dashboard' %}" class="btn">Админ-панель</a>
+    {% endif %}
+    <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-top: 20px;">
+        {% if current_user.role == 'OWNER' %}
+            <a href="{% url 'organization_masters' %}" class="btn">Список мастеров</a>
+            <a href="{% url 'organization_services' %}" class="btn">Услуги организации</a>
+            <a href="#" class="btn btn-success">Добавить мастера</a>
+            <a href="#" class="btn btn-success">Добавить услугу</a>
+        {% elif current_user.role == 'MASTER' %}
+            <a href="{% url 'master_schedule' %}" class="btn">Мой график</a>
+            <a href="{% url 'master_appointments' %}" class="btn btn-success">Мои записи</a>
+            <a href="#" class="btn">Мои услуги</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Информация о пользователе -->
+<div class="card">
+    <h2>👤 Мои данные</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 20px;">
+        <div>
+            <strong style="color: #718096; display: block; margin-bottom: 6px;">Логин</strong>
+            <p style="margin: 0;">{{ current_user.username }}</p>
+        </div>
+        <div>
+            <strong style="color: #718096; display: block; margin-bottom: 6px;">Роль</strong>
+            <p style="margin: 0;">
+                <span style="background: #667eea; color: white; padding: 4px 12px; border-radius: 4px; font-size: 0.9rem;">
+                    {{ current_user.get_role_display }}
+                </span>
+            </p>
+        </div>
+        <div>
+            <strong style="color: #718096; display: block; margin-bottom: 6px;">Email</strong>
+            <p style="margin: 0;">{{ current_user.email|default:"—" }}</p>
+        </div>
+        <div>
+            <strong style="color: #718096; display: block; margin-bottom: 6px;">Телефон</strong>
+            <p style="margin: 0;">{{ current_user.phone|default:"—" }}</p>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипт копирования ссылки (если OWNER) -->
+{% if current_user.role == 'OWNER' %}
+<script>
+function copyInviteLink() {
+    const input = document.getElementById('inviteLinkInput');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(input.value);
+
+    const btn = event.currentTarget;
+    const original = btn.innerText;
+    btn.innerText = 'Скопировано ✓';
+    btn.style.background = '#48bb78';
+
+    setTimeout(() => {
+        btn.innerText = original;
+        btn.style.background = '#667eea';
+    }, 2200);
+}
+</script>
+{% endif %}
+{% endblock %}

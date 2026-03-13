@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Специализации мастера{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: white; margin-bottom: 16px;">
+        Специализации мастера: {{ master.user.username }}
+    </h1>
+    <p style="color: rgba(255,255,255,0.9); margin-bottom: 30px;">
+        Организация: {{ master.organization.name }}
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+
+            <div style="margin-bottom: 24px;">
+                <h3 style="margin-bottom: 12px;">Выберите услуги, которые мастер может выполнять:</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px;">
+                    {% for service in all_services %}
+                    <label style="display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer;">
+                        <input type="checkbox" name="services" value="{{ service.id }}"
+                               {% if service in current_specializations %}checked{% endif %}>
+                        <div>
+                            <strong>{{ service.name }}</strong><br>
+                            <small style="color: #718096;">{{ service.price }} ₽ · {{ service.duration_minutes }} мин</small>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="text-align: right; margin-top: 32px;">
+                <a href="{% url 'organization_masters' %}" class="btn" style="background: #e2e8f0; color: #4a5568; padding: 12px 24px;">
+                    Отмена
+                </a>
+                <button type="submit" class="btn" style="background: #667eea; color: white; padding: 12px 32px;">
+                    Сохранить специализации
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

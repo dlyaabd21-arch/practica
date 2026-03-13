@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой график работы{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="color: white; margin-bottom: 16px;">Мой график работы</h1>
+    <p style="color: rgba(255,255,255,0.9); margin-bottom: 32px;">
+        Организация: <strong>{{ organization.name }}</strong>
+    </p>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 14px;">День</th>
+                    <th style="padding: 14px;">Рабочий</th>
+                    <th style="padding: 14px;">С</th>
+                    <th style="padding: 14px;">По</th>
+                    <th style="padding: 14px; text-align: center;">Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sched in schedules %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 14px;">{{ sched.get_day_of_week_display }}</td>
+                    <td style="padding: 14px; text-align: center;">
+                        {% if sched.is_working_day %}
+                            <span style="color:#48bb78;">Да</span>
+                        {% else %}
+                            <span style="color:#f56565;">Нет</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 14px; text-align: center;">
+                        {{ sched.start_time|time:"H:i"|default:"—" }}
+                    </td>
+                    <td style="padding: 14px; text-align: center;">
+                        {{ sched.end_time|time:"H:i"|default:"—" }}
+                    </td>
+                    <td style="padding: 14px; text-align: center;">
+                        <button class="btn"
+                                onclick="document.getElementById('edit-form-{{ forloop.counter0 }}').style.display = 'table-row'; this.style.display = 'none';"
+                                style="padding: 8px 16px;">
+                            Изменить
+                        </button>
+                    </td>
+                </tr>
+
+                <!-- Строка с формой редактирования (скрытая) -->
+                <tr id="edit-form-{{ forloop.counter0 }}" style="display: none; background: #f8fafc;">
+                    <td colspan="5" style="padding: 20px;">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="day_of_week" value="{{ sched.day_of_week }}">
+
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                                <input type="checkbox" name="is_working_day" id="is_working_{{ forloop.counter0 }}"
+                                       {% if sched.is_working_day %}checked{% endif %}>
+                                <label for="is_working_{{ forloop.counter0 }}">Рабочий день</label>
+                            </div>
+
+                            <div style="display: flex; gap: 24px;">
+                                <div style="flex: 1;">
+                                    <label for="start_{{ forloop.counter0 }}">Начало</label>
+                                    <input type="time" name="start_time" id="start_{{ forloop.counter0 }}"
+                                           value="{{ sched.start_time|time:'H:i' }}" class="form-control">
+                                </div>
+                                <div style="flex: 1;">
+                                    <label for="end_{{ forloop.counter0 }}">Конец</label>
+                                    <input type="time" name="end_time" id="end_{{ forloop.counter0 }}"
+                                           value="{{ sched.end_time|time:'H:i' }}" class="form-control">
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 20px; text-align: right;">
+                                <button type="button" class="btn"
+                                        onclick="document.getElementById('edit-form-{{ forloop.counter0 }}').style.display = 'none';
+                                                 document.querySelector('button[onclick*=\"{{ forloop.counter0 }}\"]').style.display = 'inline-block';"
+                                        style="background: #e2e8f0; color: #4a5568; margin-right: 12px;">
+                                    Отмена
+                                </button>
+                                <button type="submit" class="btn" style="background: #667eea; color: white;">
+                                    Сохранить
+                                </button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Услуги — Админ-панель{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="color: white; margin: 0;">Услуги</h1>
+        <div style="display: flex; gap: 16px;">
+            <a href="{% url 'admin_dashboard' %}" class="btn">← Назад в админку</a>
+        </div>
+    </div>
+
+    <!-- Поиск -->
+    <div class="card" style="margin-bottom: 30px; padding: 20px;">
+        <form method="get">
+            <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию услуги или организации..." class="form-control" style="display:inline-block; width: 400px;">
+            <button type="submit" class="btn" style="margin-left:10px;">Найти</button>
+        </form>
+    </div>
+
+    <!-- Сообщения -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Таблица услуг -->
+    {% if services %}
+    <div class="card">
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 14px; text-align: left;">Название</th>
+                    <th style="padding: 14px; text-align: left;">Организация</th>
+                    <th style="padding: 14px; text-align: center;">Цена (₽)</th>
+                    <th style="padding: 14px; text-align: center;">Длительность (мин)</th>
+                    <th style="padding: 14px; text-align: center;">Активна</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in services %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 14px;">{{ s.name }}</td>
+                    <td style="padding: 14px;">{{ s.organization.name|default:"—" }}</td>
+                    <td style="padding: 14px; text-align: center;">{{ s.price|floatformat:0 }} ₽</td>
+                    <td style="padding: 14px; text-align: center;">{{ s.duration_minutes }} мин</td>
+                    <td style="padding: 14px; text-align: center;">
+                        {% if s.is_active %}
+                            <span style="color: #48bb78; font-weight: bold;">Да</span>
+                        {% else %}
+                            <span style="color: #f56565; font-weight: bold;">Нет</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 50px; color: #718096;">
+        <h3>Услуг пока нет</h3>
+        <p>Создайте услуги через владельцев организаций.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Владельцы организаций{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="color: white; margin: 0;">Владельцы организаций</h1>
+        <div style="display: flex; gap: 16px;">
+            <a href="{% url 'admin_dashboard' %}" class="btn">← Назад в админку</a>
+        </div>
+    </div>
+
+    <!-- Поиск -->
+    <div class="card" style="margin-bottom: 30px; padding: 20px;">
+        <form method="get">
+            <input type="text" name="q" value="{{ q }}" placeholder="Поиск по логину, email, телефону..." class="form-control" style="display:inline-block; width: 400px;">
+            <button type="submit" class="btn" style="margin-left:10px;">Найти</button>
+        </form>
+    </div>
+
+    <!-- Сообщения -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Таблица владельцев -->
+    {% if owners %}
+    <div class="card">
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 14px; text-align: left;">Логин</th>
+                    <th style="padding: 14px; text-align: left;">Email</th>
+                    <th style="padding: 14px; text-align: left;">Телефон</th>
+                    <th style="padding: 14px; text-align: left;">Дата регистрации</th>
+                    <th style="padding: 14px; text-align: center;">Активен</th>
+                    <th style="padding: 14px; text-align: center;">Организация</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for owner in owners %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 14px;">{{ owner.username }}</td>
+                    <td style="padding: 14px;">{{ owner.email|default:"—" }}</td>
+                    <td style="padding: 14px;">{{ owner.phone|default:"—" }}</td>
+                    <td style="padding: 14px;">{{ owner.created_at|date:"d.m.Y H:i" }}</td>
+                    <td style="padding: 14px; text-align: center;">
+                        {% if owner.is_active %}
+                            <span style="color: #48bb78; font-weight: bold;">Да</span>
+                        {% else %}
+                            <span style="color: #f56565; font-weight: bold;">Нет</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 14px; text-align: center;">
+                        {% if owner.owned_organizations.exists %}
+                            <a href="{% url 'admin_org_update' owner.owned_organizations.first.id %}" style="color: #667eea;">
+                                {{ owner.owned_organizations.first.name }}
+                            </a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 50px; color: #718096;">
+        <h3>Владельцев пока нет</h3>
+        <p>Создайте первого владельца через регистрацию или вручную.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Мастера организации — {{ organization.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="color: white; margin: 0;">Мастера организации «{{ organization.name }}»</h1>
+        <a href="{% url 'dashboard' %}" class="btn">← Назад в дашборд</a>
+    </div>
+
+    <!-- Поиск и фильтры -->
+    <div class="card" style="margin-bottom: 30px; padding: 20px;">
+        <form method="get" style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 1; min-width: 240px;">
+                <label for="q">Поиск (логин, email, телефон)</label>
+                <input type="text" id="q" name="q" value="{{ q }}" placeholder="Введите текст..." class="form-control">
+            </div>
+
+            <div style="min-width: 180px;">
+                <label for="status">Статус</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="">Все</option>
+                    <option value="active" {% if status == 'active' %}selected{% endif %}>Активные</option>
+                    <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Заблокированные</option>
+                </select>
+            </div>
+
+            <div>
+                <button type="submit" class="btn" style="margin-top: 24px;">Применить фильтр</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Сообщения -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Таблица мастеров -->
+    {% if masters %}
+    <div class="card">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 14px; text-align: left;">Логин</th>
+                    <th style="padding: 14px; text-align: left;">Email</th>
+                    <th style="padding: 14px; text-align: left;">Телефон</th>
+                    <th style="padding: 14px; text-align: left;">Зарегистрирован</th>
+                    <th style="padding: 14px; text-align: center;">Статус</th>
+                    <th style="padding: 14px; text-align: center;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in masters %}
+                <tr style="border-bottom: 1px solid #e2e8f0;">
+                    <td style="padding: 14px;">{{ m.user.username }}</td>
+                    <td style="padding: 14px;">{{ m.user.email|default:"—" }}</td>
+                    <td style="padding: 14px;">{{ m.user.phone|default:"—" }}</td>
+                    <td style="padding: 14px;">{{ m.user.created_at|date:"d.m.Y H:i" }}</td>
+                    <td style="padding: 14px; text-align: center;">
+                        {% if m.user.is_active %}
+                            <span style="color: #48bb78; font-weight: bold;">активен</span>
+                        {% else %}
+                            <span style="color: #f56565; font-weight: bold;">заблокирован</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 14px; text-align: center; white-space: nowrap;">
+                        <!-- Блокировка / разблокировка -->
+                        <form method="post" action="{% url 'master_toggle_active' m.user.id %}" style="display: inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn" style="padding: 8px 14px; font-size: 0.9rem;
+                                {% if m.user.is_active %}background: #f6ad55;{% else %}background: #48bb78;{% endif %}">
+                                {% if m.user.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                            </button>
+                        </form>
+
+                        <!-- Удаление -->
+                        <form method="post" action="{% url 'master_delete' m.user.id %}" style="display: inline;"
+                              onsubmit="return confirm('Удалить мастера {{ m.user.username }} навсегда?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding: 8px 14px; font-size: 0.9rem;">
+                                Удалить
+                            </button>
+                        </form>
+                        <!-- Услуги мастера -->
+                        <a href="{% url 'master_services' m.user.id %}" class="btn" style="padding:6px 12px; background:#667eea; color:white; margin-left:8px; font-size:0.9rem;">
+                            Услуги мастера
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align: center; padding: 50px 20px; color: #718096;">
+        <h3 style="margin-bottom: 16px;">Мастеров пока нет</h3>
+        <p style="font-size: 1.1rem;">
+            Пригласите специалиста по ссылке из дашборда.
+        </p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

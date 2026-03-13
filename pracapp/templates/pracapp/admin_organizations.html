@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Организации{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h1 style="color: white;">Организации</h1>
+        <a href="{% url 'admin_org_create' %}" class="btn btn-success">+ Добавить организацию</a>
+    </div>
+
+    <!-- Поиск -->
+    <div class="card" style="margin-bottom: 30px; padding: 20px;">
+        <form method="get">
+            <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию или владельцу..." class="form-control" style="display:inline-block; width: 400px;">
+            <button type="submit" class="btn" style="margin-left:10px;">Найти</button>
+        </form>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert {% if 'success' in message.tags %}alert-success{% else %}alert-error{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if organizations %}
+    <div class="card">
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background:#667eea; color:white;">
+                    <th style="padding:14px; text-align:left;">Название</th>
+                    <th style="padding:14px; text-align:left;">Владелец</th>
+                    <th style="padding:14px; text-align:left;">Создано</th>
+                    <th style="padding:14px; text-align:center;">Активна</th>
+                    <th style="padding:14px; text-align:center;">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for org in organizations %}
+                <tr style="border-bottom:1px solid #e2e8f0;">
+                    <td style="padding:14px;">{{ org.name }}</td>
+                    <td style="padding:14px;">{{ org.owner.username }}</td>
+                    <td style="padding:14px;">{{ org.created_at|date:"d.m.Y" }}</td>
+                    <td style="padding:14px; text-align:center;">
+                        {% if org.is_active %}
+                            <span style="color:#48bb78;">Да</span>
+                        {% else %}
+                            <span style="color:#f56565;">Нет</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding:14px; text-align:center; white-space:nowrap;">
+                        <a href="{% url 'admin_org_update' org.id %}" class="btn" style="padding:6px 12px;">Редактировать</a>
+                        <form method="post" action="{% url 'admin_org_delete' org.id %}" style="display:inline;" 
+                              onsubmit="return confirm('Удалить организацию «{{ org.name }}»?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding:6px 12px;">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center; padding:50px; color:#718096;">
+        <h3>Организаций пока нет</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
